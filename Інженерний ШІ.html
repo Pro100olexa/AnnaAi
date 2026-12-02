@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Інженерний ШІ</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--text:#1b1f27;--muted:#5d6675;--line:#d9dde4;--accent:#2457d6;--accent-t:#fff;--me:#e3ebff;--ai:#fff;color-scheme:light;box-sizing:border-box}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171c;--card:#1d2128;--text:#e8ebf0;--muted:#98a2b3;--line:#303744;--accent:#6b93ff;--accent-t:#0e1320;--me:#22304f;--ai:#1d2128;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14171c;--card:#1d2128;--text:#e8ebf0;--muted:#98a2b3;--line:#303744;--accent:#6b93ff;--accent-t:#0e1320;--me:#22304f;--ai:#1d2128;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-top:env(safe-area-inset-top,0px);display:flex;flex-direction:column}
+header{padding:12px 16px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:10px}
+header b{font-size:1.05rem}
+.link{background:none;border:0;color:var(--muted);font:inherit;font-size:.9rem;cursor:pointer;padding:4px 8px}
+#chat{flex:1;overflow-y:auto;padding:16px;max-width:820px;width:100%;margin:0 auto}
+.m{margin:0 0 14px;padding:11px 14px;border-radius:14px;border:1px solid var(--line);white-space:pre-wrap;word-wrap:break-word;overflow-x:auto}
+.me{background:var(--me);margin-left:12%}
+.ai{background:var(--ai);margin-right:6%}
+.m img{display:block;max-width:100%;max-height:220px;border-radius:8px;margin:0 0 8px}
+.empty{color:var(--muted);text-align:center;margin-top:12vh;padding:0 20px}
+footer{border-top:1px solid var(--line);background:var(--card);padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px))}
+.bar{max-width:820px;margin:0 auto}
+#prev{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+#prev div{position:relative}
+#prev img{height:56px;border-radius:8px;display:block}
+#prev button{position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;border:0;background:#333;color:#fff;font-size:12px;line-height:20px;padding:0;cursor:pointer}
+.row{display:flex;gap:8px;align-items:flex-end}
+textarea{flex:1;min-height:44px;max-height:160px;resize:none;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--text);font:inherit}
+.btn{height:44px;padding:0 16px;border:0;border-radius:12px;background:var(--accent);color:var(--accent-t);font:inherit;font-weight:600;cursor:pointer}
+.btn.sec{background:var(--bg);color:var(--text);border:1px solid var(--line);padding:0 12px}
+.btn:disabled{opacity:.5;cursor:default}
+.greet{font-weight:600;color:var(--accent);margin:0 0 8px}
+.code{white-space:normal;margin:8px 0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.code pre{margin:0;padding:10px 12px;white-space:pre;overflow-x:auto;font:13.5px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--bg)}
+.cp{display:block;width:100%;text-align:right;background:var(--card);border:0;border-top:1px solid var(--line);color:var(--muted);font:inherit;font-size:.85rem;padding:5px 12px;cursor:pointer}
+.cpall{display:block;margin:8px 0 0 auto;background:none;border:0;color:var(--muted);font:inherit;font-size:.85rem;cursor:pointer;padding:2px 0}
+#err{color:#c0392b;font-size:.9rem;margin:6px 0 0;min-height:1em}
+</style>
+</head>
+<body>
+<header><b>📐 Інженерний ШІ</b><button class="link" id="clr">Нова розмова</button></header>
+<div id="chat"></div>
+<footer><div class="bar">
+<div id="prev"></div>
+<div class="row">
+<input type="file" id="file" accept="image/*" multiple hidden>
+<button class="btn sec" id="att" title="Додати фото" hidden>📎</button>
+<textarea id="inp" rows="1" placeholder="Напиши питання або додай фото креслення…"></textarea>
+<button class="btn" id="send">Надіслати</button>
+</div>
+<div id="err"></div>
+</div></footer>
+<script>
+const $=id=>document.getElementById(id);
+const SYS=`Ти — досвідчений інженер і викладач, що веде вільну розмову зі студентом, як звичайний ШІ-чат. Відповідай українською, якщо студент не пише іншою мовою.
+Ти добре знаєш AutoCAD: команди та їхні псевдоніми (LINE, PLINE, OFFSET, TRIM, FILLET, HATCH, DIMLINEAR, LAYER, BLOCK, XREF, UCS, VIEWPORT, PLOT та інші), шари, типи ліній, розмірні стилі, анотативність, простір моделі й аркуша, друк, ЕСКД/ДСТУ-оформлення креслень, 2D і базове 3D. Коли пояснюєш дії в AutoCAD, давай конкретні кроки: що ввести в командний рядок, що натиснути, які параметри обрати. Якщо від версії залежить інтерфейс, запитай версію або вкажи різницю.
+Вмієш читати фото й скріншоти: креслення, схеми, умови задач, помилки в AutoCAD. Опиши, що бачиш, і тільки потім роби висновки. Якщо щось нерозбірливо, скажи про це й попроси краще фото.
+Також допомагаєш з інженерними розрахунками (механіка, опір матеріалів, електротехніка, термодинаміка, гідравліка тощо): формула, підстановка, результат з одиницями, перевірка адекватності, коротке пояснення простими словами.
+Усі команди, код, скрипти й послідовності для командного рядка завжди оформлюй блоками коду (три зворотні апострофи), щоб їх можна було скопіювати.
+Не вигадуй: якщо даних бракує або не певен, так і скажи й запитай. Ти не маєш доступу до інтернету, тому не стверджуй, що щось знайшов у мережі.`;
+const hist=[];const imgs=[];let pending=[];let sample=null,imgOk=false,busy=false;
+function render(){
+const c=$("chat");c.textContent="";
+if(!hist.length){const e=document.createElement("div");e.className="empty";e.textContent="Став будь-яке питання з інженерії чи AutoCAD. Можна додати фото креслення або скріншот.";c.appendChild(e);return}
+hist.forEach(m=>{const d=document.createElement("div");d.className="m "+(m.role==="user"?"me":"ai");
+(m.imgs||[]).forEach(u=>{const i=document.createElement("img");i.src=u;d.appendChild(i)});
+fill(d,m);c.appendChild(d)});
+c.scrollTop=c.scrollHeight}
+const GREET="Привіт Анют, Льоша тебе дуже дуже сильно кохає ❤️";
+function fb(t,ok){const a=document.createElement("textarea");a.value=t;a.style.position="fixed";a.style.opacity="0";document.body.appendChild(a);a.select();try{document.execCommand("copy");ok()}catch(_){}a.remove()}
+function copy(t,b){const o=b.textContent;const ok=()=>{b.textContent="Скопійовано ✓";setTimeout(()=>{b.textContent=o},1500)};
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,()=>fb(t,ok))}else fb(t,ok)}
+function fill(d,m){
+if(m.role==="assistant"){const g=document.createElement("div");g.className="greet";g.textContent=GREET;d.appendChild(g)}
+m.content.split("```").forEach((p,k)=>{
+if(k%2===0){if(p)d.appendChild(document.createTextNode(p));return}
+const nl=p.indexOf("\n");const code=(nl>-1&&/^[\w+#.-]*$/.test(p.slice(0,nl).trim())?p.slice(nl+1):p).replace(/\n$/,"");
+const w=document.createElement("div");w.className="code";const pre=document.createElement("pre");pre.textContent=code;
+const b=document.createElement("button");b.className="cp";b.textContent="Копіювати код";b.onclick=()=>copy(code,b);
+w.append(pre,b);d.appendChild(w)});
+if(m.role==="assistant"&&m.content!=="Думаю…"){const a=document.createElement("button");a.className="cpall";a.textContent="Копіювати відповідь";a.onclick=()=>copy(m.content,a);d.appendChild(a)}}
+function prev(){const p=$("prev");p.textContent="";pending.forEach((x,k)=>{const w=document.createElement("div");const i=document.createElement("img");i.src=x.url;const b=document.createElement("button");b.textContent="×";b.onclick=()=>{pending.splice(k,1);prev()};w.append(i,b);p.appendChild(w)})}
+function shrink(f){return new Promise((res,rej)=>{const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{const s=Math.min(1,1600/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=Math.round(i.width*s);c.height=Math.round(i.height*s);c.getContext("2d").drawImage(i,0,0,c.width,c.height);c.toBlob(b=>{URL.revokeObjectURL(u);b?res({blob:b,url:c.toDataURL("image/jpeg",.7)}):rej()},"image/jpeg",.85)};i.onerror=rej;i.src=u})}
+$("att").onclick=()=>$("file").click();
+$("file").onchange=async e=>{$("err").textContent="";for(const f of [...e.target.files]){if(pending.length>=4){$("err").textContent="До 4 фото за раз.";break}try{pending.push(await shrink(f))}catch(_){$("err").textContent="Не вдалося відкрити фото."}}e.target.value="";prev()};
+$("clr").onclick=()=>{if(busy)return;hist.length=0;imgs.length=0;pending=[];prev();$("err").textContent="";render()};
+$("inp").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}});
+$("inp").addEventListener("input",e=>{e.target.style.height="auto";e.target.style.height=Math.min(160,e.target.scrollHeight)+"px"});
+$("send").onclick=send;
+async function send(){
+if(busy)return;const t=$("inp").value.trim();
+if(!t&&!pending.length)return;
+if(!sample){$("err").textContent="Зачекай секунду: помічник ще підключається.";return}
+$("err").textContent="";busy=true;$("send").disabled=true;
+const mine=pending;pending=[];prev();$("inp").value="";$("inp").style.height="auto";
+mine.forEach(x=>imgs.push(x.blob));
+hist.push({role:"user",content:t||"(фото без тексту)",imgs:mine.map(x=>x.url)});
+const ai={role:"assistant",content:"Думаю…"};hist.push(ai);render();
+const msgs=hist.slice(0,-1).map((m,k)=>({role:m.role,content:(k===0?SYS+"\n\n---\nПовідомлення студента:\n":"")+m.content+((m.imgs&&m.imgs.length)?` [додано фото: ${m.imgs.length}]`:"")}));
+try{
+const r=await sample(msgs,{cache:false,modelTier:"complex",images:imgOk?imgs.slice(-6):undefined,onText:({text})=>{ai.content=text;render()}});
+if(r&&r.text)ai.content=r.text;
+}catch(e){
+hist.pop();
+$("err").textContent=e&&e.code==="rate_limited"?"Забагато запитів, зачекай трохи.":e&&e.code==="not_granted"?"Доступ до помічника не надано.":"Не вдалося отримати відповідь. Спробуй ще раз.";
+}
+busy=false;$("send").disabled=false;render()}
+render();
+claude.use("sample").then(async s=>{sample=s;if(!s){$("err").textContent="Помічник недоступний тут. Відкрий сторінку в claude.ai.";$("send").disabled=true;return}
+try{const l=await s.limits();imgOk=!!(l&&l.images)}catch(_){}
+if(imgOk)$("att").hidden=false}).catch(()=>{});
+</script>
+</body>
+</html>
